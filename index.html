@@ -98,12 +98,12 @@ const GEO={"land": "M383,2600 274,2600 316,2587 383,2600zM-5,2574 20,2587 44,258
 const $=i=>document.getElementById(i), set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
 // name, lat, lon, tier (1 = label always, 2 = label when close, 3 = never label)
 const TOWNS=[['Winchester',51.06,-1.31,1],['Basingstoke',51.266,-1.087,1],['Andover',51.208,-1.48,2],['Southampton',50.905,-1.404,2],['Portsmouth',50.8,-1.09,1],['Alton',51.149,-.977,2],['Hook',51.28,-.96,3],['Fleet',51.283,-.845,2],['Farnborough',51.293,-.753,3],['Camberley',51.335,-.743,3],['Reading',51.455,-.97,1],['Bracknell',51.415,-.75,3],['Guildford',51.236,-.57,1],['Woking',51.319,-.558,3],['Staines',51.434,-.511,3],['Windsor',51.484,-.604,2],['Heathrow',51.47,-.454,3],['Slough',51.51,-.595,3],['Uxbridge',51.546,-.478,3],['Rickmansworth',51.64,-.473,3],['Watford',51.656,-.396,2],['St Albans',51.752,-.336,2],['Potters Bar',51.698,-.183,3],['Enfield',51.652,-.081,3],['Waltham Abbey',51.687,.004,3],['Epping',51.7,.11,3],['Leatherhead',51.296,-.329,3],['Epsom',51.333,-.268,3],['Reigate',51.237,-.206,2],['Oxted',51.257,0,3],['Sevenoaks',51.272,.19,2],['Swanley',51.397,.177,3],['Dartford',51.446,.217,3],['London',51.507,-.128,1],['Croydon',51.376,-.098,3],['Wimbledon',51.42,-.206,3],['Stratford',51.541,-.003,3],['Cambridge',52.205,.119,1],['Oxford',51.752,-1.258,1],['Brighton',50.822,-.137,1],['Maidstone',51.272,.522,1],['Milton Keynes',52.04,-.76,2],['Ipswich',52.056,1.148,1]];
-const ESSEX=[['Basildon',51.576,.488,2],['Billericay',51.628,.418,3],['Braintree',51.878,.55,2],['Brentwood',51.62,.305,2],['Burnham-on-Crouch',51.628,.814,3],['Canvey Island',51.52,.58,3],['Chelmsford',51.736,.469,1],['Clacton-on-Sea',51.79,1.153,2],['Colchester',51.889,.901,1],['Epping',51.7,.11,3],['Frinton-on-Sea',51.831,1.243,3],['Grays',51.476,.326,3],['Great Dunmow',51.873,.362,3],['Halstead',51.945,.639,3],['Harlow',51.772,.102,2],['Harwich',51.934,1.26,2],['Loughton',51.649,.074,3],['Maldon',51.732,.676,3],['Rayleigh',51.586,.605,3],['Romford',51.576,.184,3],['Saffron Walden',52.022,.243,2],['Southend-on-Sea',51.538,.714,1],['Stansted',51.89,.24,3],['Upminster',51.556,.249,3],['Wickford',51.611,.523,3],['Witham',51.8,.64,3]];
+const ESSEX=[['Basildon',51.576,.488,2],['Billericay',51.628,.418,3],['Braintree',51.878,.55,2],['Brentwood',51.62,.305,2],['Burnham-on-Crouch',51.628,.814,3],['Canvey Island',51.52,.58,3],['Chelmsford',51.736,.469,1],['Clacton-on-Sea',51.79,1.153,2],['Colchester',51.889,.901,1],['Epping',51.7,.11,3],['Frinton-on-Sea',51.831,1.243,3],['Grays',51.476,.326,3],['Great Dunmow',51.873,.362,3],['Halstead',51.945,.639,3],['Harlow',51.772,.102,2],['Harwich',51.934,1.26,2],['Loughton',51.649,.074,3],['Maldon',51.732,.676,3],['Rayleigh',51.586,.605,3],['Romford',51.576,.184,3],['Saffron Walden',52.022,.243,2],['South Ockendon',51.519,.285,2],['Southend-on-Sea',51.538,.714,1],['Stansted',51.89,.24,3],['Upminster',51.556,.249,3],['Wickford',51.611,.523,3],['Witham',51.8,.64,3]];
 const ALL=[...TOWNS,...ESSEX.filter(e=>e[0]!=='Epping')];
 const XY=(la,lo)=>[(lo+1.9)*622,(52.3-la)*1000];
 const miles=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*3959};
 const near=p=>{let b=ALL[0],d=1e9;for(const t of ALL){const m=miles(p,[t[1],t[2]]);if(m<d){d=m;b=t}}return{name:b[0],d}};
-const destOf=n=>ESSEX.find(e=>e[0]===n)||ESSEX.find(e=>e[0]==='Chelmsford');
+const destOf=n=>ESSEX.find(e=>e[0]===n)||ESSEX.find(e=>e[0]==='South Ockendon');
 const clock=(d)=>d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true});
 
 /* ---------- artwork ---------- */
@@ -164,10 +164,12 @@ const startView=async(key,demo)=>{$('view').hidden=false;
  {let s=7,o='';const r=()=>(s=s*16807%2147483647)/2147483647,lp=$('lp'),q=$('land').createSVGPoint(),used=ALL.filter(t=>t[3]<3).map(t=>XY(t[1],t[2]));for(let i=0;i<700&&used.length<230;i++){q.x=r()*3300-750;q.y=r()*3400-1000;if(used.some(u=>Math.hypot(u[0]-q.x,u[1]-q.y)<72)||!lp.isPointInFill(q))continue;used.push([q.x,q.y]);const z=.8+r()*.6;o+=`<g transform="translate(${q.x|0} ${q.y|0}) scale(${z.toFixed(2)})"><path d="M-3 0h6v8h-6z" fill="#7d5a42"/><path d="M0-40L15 0H-15z" fill="#2c7a57"/><path d="M0-40L6-24 1-20-6-25z" fill="#fff"/></g>`}$('trees').innerHTML=o}
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('flakes').innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;width:${4+i%4*2}px;height:${4+i%4*2}px;animation-duration:${9+i%7*2}s;animation-delay:-${i*1.7}s"></i>`).join('');
  const dest=()=>destOf(state?.de);
- const labels=u=>{const d=dest(),px=wide?14:16;$('labels').innerHTML=[...ALL.filter(t=>t[0]!==d[0]&&t[3]<=(wide?1:2)),d].map(t=>{const[x,y]=XY(t[1],t[2]),D=t===d,m=mark[t[0]];
-  return `<g transform="translate(${x.toFixed()} ${y.toFixed()}) scale(${u})">${D?'<path d="M-17 0V-18L0-33 17-18V0z" fill="#c71c34"/><path d="M-23-15L0-35 23-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 0V-12H5V0z" fill="#ffe08a"/>':m?`<g transform="scale(${wide?.75:1})">${m}</g>`:'<circle r="3.500" fill="#20474d"/>'}<text y="${px+3}" font-size="${D?px+2:px}" stroke-width="4">${t[0]}</text></g>`}).join('')};
+ const labels=u=>{const d=dest(),px=wide?14:16;const put=[],fits=t=>{const[x,y]=XY(t[1],t[2]),D=t===d,X=x/u,Y=y/u+(D?-42:px+3),W=t[0].length*px*.31+5;if(put.some(p=>Math.abs(p[0]-X)<p[2]+W&&Math.abs(p[1]-Y)<px+4))return false;put.push([X,Y,W]);if(D)put.push([X,Y+24,26],[X,Y+38,20]);return true};
+ // the destination and the big landmarks claim their space first, then other towns fill the gaps
+ $('labels').innerHTML=[d,...ALL.filter(t=>t[0]!==d[0]&&t[3]<=(wide?1:2)).sort((a,b)=>!!mark[b[0]]-!!mark[a[0]])].filter(fits).reverse().map(t=>{const[x,y]=XY(t[1],t[2]),D=t===d,m=mark[t[0]];
+  return `<g transform="translate(${x.toFixed()} ${y.toFixed()}) scale(${u})">${D?'<path d="M-17 0V-18L0-33 17-18V0z" fill="#c71c34"/><path d="M-23-15L0-35 23-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 0V-12H5V0z" fill="#ffe08a"/>':m?`<g transform="scale(${wide?.75:1})">${m}</g>`:'<circle r="3.500" fill="#20474d"/>'}<text y="${D?-42:px+3}" font-size="${D?px+2:px}" stroke-width="4">${t[0]}</text></g>`}).join('')};
  const draw=()=>{const w=box.w,h=box.h;if(!w||!h)return;const[x,y]=XY(...cur),d=dest(),[dx,dy]=XY(d[1],d[2]),[sx,sy]=XY(...(pts[0]?[pts[0].la,pts[0].lo]:HOME));
-  let cx,cy,u;if(wide){const l=Math.min(sx,dx,x),r=Math.max(sx,dx,x),t=Math.min(sy,dy,y),b=Math.max(sy,dy,y);u=Math.max((r-l)/(w-96),(b-t)/Math.max(60,h-190),.5);cx=(l+r)/2;cy=(t+b)/2-u*45}else{u=1.25;cx=x;cy=y-u*50}
+  let cx,cy,u;if(wide){const l=Math.min(sx,dx,x),r=Math.max(sx,dx,x),t=Math.min(sy,dy,y),b=Math.max(sy,dy,y);u=Math.max((r-l)/(w-136),(b-t)/Math.max(60,h-190),.5);cx=(l+r)/2;cy=(t+b)/2-u*45}else{u=1.25;cx=x;cy=y-u*50}
   $('land').setAttribute('viewBox',`${cx-w*u/2} ${cy-h*u/2} ${w*u} ${h*u}`);
   const sig=[u.toFixed(3),wide,d[0]].join();if(sig!==vb){vb=sig;labels(u)}
   const P=pts.slice(0,-1).map(p=>XY(p.la,p.lo)).concat([[x,y]]),pd=pts.length?'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'):'';for(const i of['t0','t1','t2'])$(i).setAttribute('d',pd);
@@ -196,15 +198,15 @@ const startView=async(key,demo)=>{$('view').hidden=false;
  $('sleigh').onclick=()=>{bells();say(lines[li++%lines.length],4500)};
  $('zoom').onclick=()=>{wide=!wide;set('zoom',wide?'Follow the sleigh':'See the whole trip');draw()};set('zoom','Follow the sleigh');
  new ResizeObserver(()=>{box={w:$('map').clientWidth,h:$('map').clientHeight};draw()}).observe($('map'));$('sleigh').innerHTML=sleigh();paint();
- if(demo){const R=[[51.06,-1.31],[51.13,-1.25],[51.2,-1.17],[51.245,-1.09],[51.28,-.96],[51.305,-.83],[51.335,-.72],[51.37,-.6],[51.4,-.54],[51.47,-.5],[51.56,-.52],[51.64,-.49],[51.705,-.42],[51.71,-.3],[51.69,-.2],[51.68,-.05],[51.685,.07],[51.66,.17],[51.61,.27],[51.65,.36],[51.71,.44],[51.736,.469]];
-  let i=0,trip=1;const step=()=>{const end=i===R.length-1;take([{t:Date.now(),i:trip,la:R[i][0],lo:R[i][1],st:end?'here':'go',de:'Chelmsford',eta:'15:30'}]);if(end){i=0;trip++;setTimeout(step,12e3)}else{i++;setTimeout(step,demo)}};step();return}
+ if(demo){const R=[[51.06,-1.31],[51.13,-1.25],[51.2,-1.17],[51.245,-1.09],[51.28,-.96],[51.305,-.83],[51.335,-.72],[51.37,-.6],[51.4,-.54],[51.47,-.5],[51.56,-.52],[51.64,-.49],[51.705,-.42],[51.71,-.3],[51.69,-.2],[51.68,-.05],[51.685,.07],[51.66,.17],[51.61,.27],[51.56,.262],[51.519,.285]];
+  let i=0,trip=1;const step=()=>{const end=i===R.length-1;take([{t:Date.now(),i:trip,la:R[i][0],lo:R[i][1],st:end?'here':'go',de:'South Ockendon',eta:'15:30'}]);if(end){i=0;trip++;setTimeout(step,12e3)}else{i++;setTimeout(step,demo)}};step();return}
  const ch=await channel(key);let busy=0,at=0;const poll=async()=>{if(busy||document.hidden||Date.now()-at<8e3)return;busy=1;at=Date.now();try{const m=await ch.read();bad=0;take(m)}catch{bad++}busy=0;text()};
  poll();setInterval(poll,2e4);document.addEventListener('visibilitychange',poll)};
 
 /* ---------- the page in the car ---------- */
 const startCar=async key=>{$('car').hidden=false;const store={get(k){try{return JSON.parse(localStorage.getItem('nb-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('nb-'+k,JSON.stringify(v))}catch{}}};
- const opts=(id,a)=>$(id).replaceChildren(...a.map(x=>new Option(x,x)));opts('dest',ESSEX.map(e=>e[0]));$('dest').value='Chelmsford';
- const F=['dest','etaIn','gmap'],saved=store.get('form')||{};for(const f of F)if(saved[f])$(f).value=saved[f];
+ const opts=(id,a)=>$(id).replaceChildren(...a.map(x=>new Option(x,x)));opts('dest',ESSEX.map(e=>e[0]));$('dest').value='South Ockendon';
+ const F=['dest','etaIn','gmap'],saved=store.get('form2')||{};for(const f of F)if(saved[f])$(f).value=saved[f];
  $('preview').innerHTML=sleigh();
  const url=location.href.split('#')[0]+'#v='+key;$('link').value=url;$('link').onfocus=()=>$('link').select();
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);set('copy','Copied')}catch{$('link').focus();set('copy','Select and copy')}setTimeout(()=>set('copy','Copy link'),2500)};
@@ -224,7 +226,7 @@ const startCar=async key=>{$('car').hidden=false;const store={get(k){try{return 
   watch=navigator.geolocation.watchPosition(p=>{pos={la:p.coords.latitude,lo:p.coords.longitude};tick()},e=>{if(e.code===1){halt();stat("Location is blocked. Allow location for this website in your phone's settings, then tap Start again.",1)}else stat('Still looking for a GPS signal…',1)},{enableHighAccuracy:true,maximumAge:15e3,timeout:3e4})};
  $('land2').onclick=async()=>{if(await send('here')){halt();trip=null;note=null;store.set('trip',null);store.set('note',null);stat('Landed! Sharing has stopped.')}};
  $('sendMsg').onclick=async()=>{const m=$('msg').value.trim();if(!m)return;note={m,t:Date.now()};store.set('note',note);if(await send('go'))$('msg').value=''};
- for(const f of F)$(f).addEventListener('change',()=>{store.set('form',Object.fromEntries(F.map(f=>[f,$(f).value])));if(on&&sent)sent.t=Math.min(sent.t,Date.now()-EVERY+4e3),sent.la=0});
+ for(const f of F)$(f).addEventListener('change',()=>{store.set('form2',Object.fromEntries(F.map(f=>[f,$(f).value])));if(on&&sent)sent.t=Math.min(sent.t,Date.now()-EVERY+4e3),sent.la=0});
  $('fresh').onclick=()=>{if(on){stat('Pause sharing before making a new link.',1);$('stat').scrollIntoView({block:'center'});return}store.set('trip',null);store.set('note',null);location.hash='s='+newKey()}};
 
 const h=location.hash.slice(1),k=/^([vs])=([\w-]{22})$/.exec(h);
