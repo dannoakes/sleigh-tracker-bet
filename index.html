@@ -39,7 +39,7 @@ button.go{background:var(--pine);min-height:60px;font-size:20px}
 @keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
 .still *{animation-play-state:paused!important}
 #say{position:absolute;left:0;top:0;width:max-content;max-width:min(250px,70vw);background:#fff;border-radius:18px;padding:10px 14px;font-weight:700;line-height:1.25;box-shadow:0 4px 0 #0b3c4455;overflow-wrap:anywhere;pointer-events:none}
-#zoom{position:absolute;right:12px;top:12px;width:auto;min-height:44px;font-size:15px;background:#fff;color:var(--red)}
+#zoom{position:absolute;right:12px;bottom:12px;width:auto;min-height:44px;font-size:15px;background:#fff;color:var(--red)}
 #panel{background:#fff;padding:18px max(18px,5vw) max(16px,env(safe-area-inset-bottom))}
 #panel>*{max-width:760px;margin-inline:auto}
 #where{font-size:clamp(22px,6.2vw,30px);font-weight:800;line-height:1.12;margin-block:0 12px;text-wrap:balance}
@@ -187,10 +187,10 @@ const startView=async(key,demo)=>{$('view').hidden=false;
   const sig=[u.toFixed(3),wide,d[0]].join();if(sig!==vb){vb=sig;labels(u)}
   const P=pts.slice(0,-1).map(p=>XY(p.la,p.lo)).concat([[x,y]]),pd=pts.length?'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'):'';for(const i of['t0','t1','t2'])$(i).setAttribute('d',pd);
   $('dot').setAttribute('cx',x);$('dot').setAttribute('cy',y);$('dot').setAttribute('r',7*u);$('dot').setAttribute('stroke-width',3*u);
-  $('sleigh').classList.toggle('far',wide);const X=(x-cx)/u+w/2,Y=(y-cy)/u+h/2,W=$('sleigh').offsetWidth,H=W*310/560,L=Math.max(6,Math.min(w-W-6,X-W*.32)),T=Math.max(62,Y-H-12);
+  $('sleigh').classList.toggle('far',wide);const X=(x-cx)/u+w/2,Y=(y-cy)/u+h/2,W=$('sleigh').offsetWidth,H=W*310/560,L=Math.max(6,Math.min(w-W-6,X-W*.32)),sh=$('say').offsetHeight,T=Math.max(sh?sh+14:10,Y-H-12);
   $('sleigh').style.transform=`translate(${L}px,${T}px)`;$('say').style.transform=`translate(${Math.max(8,Math.min(L+W*.1,w-$('say').offsetWidth-8))}px,${Math.max(8,T-$('say').offsetHeight-4)}px)`};
  const fly=()=>{if(anim){const f=Math.min(1,(performance.now()-anim.t)/anim.ms);cur=[anim.a[0]+(anim.b[0]-anim.a[0])*f,anim.a[1]+(anim.b[1]-anim.a[1])*f];if(f===1)anim=null;draw();requestAnimationFrame(fly)}};
- const say=(t,ms=6500)=>{$('say').textContent=t;$('say').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('say').hidden=true,ms);draw()};
+ const say=(t,ms=6500)=>{$('say').textContent=t;$('say').hidden=false;clearTimeout(timer);timer=setTimeout(()=>{$('say').hidden=true;draw()},ms);draw()};
  const old=m=>!demo&&m.i<DEPART-72e5&&Date.now()-m.t>6e5; // a finished test run before the big day
  const preview=()=>{const ms=DEPART-Date.now(),on=!state&&ms>0;$('count').hidden=!on;$('bar').hidden=$('ends').hidden=on;if(!on)return false;
   set('plan',clock(arrive(HOME,dest(),DEPART)));
