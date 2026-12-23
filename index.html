@@ -211,7 +211,9 @@ const startView=async(key,demo)=>{$('view').hidden=false;
   const line=stop+(demo?'Practice flight: this is a pretend journey.':s.st==='rest'?'Location sharing is paused.':age<2?'Spotted just now.':`Spotted ${age} minutes ago.${age>=8&&!snack?' The sleigh may have lost its signal.':''}`);
   if($('seen').dataset.k!==line+g){$('seen').dataset.k=line+g;$('seen').textContent=line+' ';if(g){const a=document.createElement('a');a.href=g;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open in Google Maps';$('seen').append(a)}}};
  const paint=()=>{text();draw()};
- const take=ms=>{ms=ms.filter(m=>!old(m));if(!ms.length)return;ms.sort((a,b)=>a.t-b.t);const was=pts.length,prev=state;state=ms[ms.length-1];pts=pts.concat(ms).filter(m=>m.i===state.i);
+ let wiped=0; // the app's Reset button clears everything sent before it
+ const take=ms=>{const w=Math.max(0,...ms.filter(m=>m.st==='reset').map(m=>m.t));if(w>wiped){wiped=w;if(state&&state.t<=w){state=null;pts=[];anim=null;cur=HOME.slice();vb=null;said='';snack=false;$('say').hidden=true;draw()}}
+  ms=ms.filter(m=>m.st!=='reset'&&m.t>wiped&&!old(m));if(!ms.length)return;ms.sort((a,b)=>a.t-b.t);const was=pts.length,prev=state;state=ms[ms.length-1];pts=pts.concat(ms).filter(m=>m.i===state.i);
   const to=[state.la,state.lo];if(!was||ms.length>3||prev?.i!==state.i){cur=to;anim=null}else{const run=!!anim;anim={a:cur,b:to,t:performance.now(),ms:demo?demo:state.st==='go'?EVERY-5e3:4e3};if(!run)requestAnimationFrame(fly)}
   paint();const mk=state.m?state.mt+state.m:'';if(mk&&mk!==said){said=mk;say(String(state.m).slice(0,90),2e4)}else if(state.st==='here'&&prev?.st!=='here')say("I'm here! Who wants a cuddle?",2e4)};
  let ac;const bells=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();[0,.13,.26,.45,.58,.71].forEach((t,i)=>[2100,3170,4400].forEach((f,j)=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.frequency.value=f*(i%2?1.06:1);g.gain.setValueAtTime(.09/(j+1),n);g.gain.exponentialRampToValueAtTime(.0001,n+.35);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.36)}))}catch{}};
